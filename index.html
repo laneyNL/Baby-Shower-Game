@@ -204,29 +204,31 @@
             </button>
         </div>
 
-        <!-- PUZZLE 5: Wordle Mini-Game -->
+        <!-- PUZZLE 5: Todd's Buried Treasure -->
         <div id="screen-puzzle5" class="hidden bg-white rounded-3xl shadow-2xl p-8 w-full border border-theme-light space-y-6">
             <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-theme-accent bg-theme-light px-4 py-2 rounded-full border border-theme-primary">
                 <span>Puzzle 5 of 5</span>
-                <span>Todd's Secret Word</span>
+                <span>Treasure Hunt</span>
             </div>
-            <h2 class="text-2xl font-extrabold text-theme-dark">Puppy Wordle</h2>
-            <p class="text-theme-dark opacity-80 text-sm leading-relaxed">
-                Guess the 5-letter secret word! Unlimited guesses. Green = correct spot, Yellow = wrong spot, Gray = not in word.
+            <h2 class="text-2xl font-extrabold text-theme-dark">Todd's Buried Treasure</h2>
+            <p class="text-theme-dark opacity-80 text-sm font-semibold">
+                Head to the gym to grab the map!
             </p>
-            
-            <!-- Dynamic Wordle Board Container -->
-            <div id="wordleBoard" class="flex flex-col items-center space-y-2 max-h-48 overflow-y-auto p-1">
-                <!-- Rows injected via JS -->
+            <div class="bg-theme-secondary p-5 rounded-2xl text-sm text-theme-dark opacity-90 space-y-2 border border-theme-light font-medium leading-relaxed">
+                <p>Todd woke up with a wagging tail, determined to track down his buried treasure.</p>
+                <p>First, he trotted off to a western meadow to ask his canine friend who was watching a squirrel nearby if they knew where the stash was hidden. His friend shook their head and didn't have a clue.</p>
+                <p>After saying goodbye, Todd bounded over to the squirrel to see if it knew anything. Startled, the squirrel darted diagonally to the closest oak tree with a view of three painted colorful buildings, and Todd chased right behind it to the tree.</p>
+                <p>From the oak tree, Todd followed the clanging of the trolley until he reached a fire hydrant. Spotting a tennis ball to the south, he ran over to investigate.</p>
+                <p>Right there, a familiar scent jogged Todd's memory! He took off toward the morning light until he reached the water. From the water, he went 3 blocks south and 2 blocks left, then started digging until he uncovered his prize: a small toy he had tucked away to share with the future friend coming home soon.</p>
             </div>
 
             <div class="space-y-2">
-                <div class="flex space-x-2">
-                    <input type="text" id="wordleInput" maxlength="5" placeholder="ENTER 5 LETTERS" class="w-full px-4 py-3.5 rounded-xl border-2 border-theme-light uppercase font-bold text-center tracking-widest focus:outline-none focus:ring-2 ring-theme-primary focus:border-theme-primary text-xl">
-                    <button onclick="submitWordleGuess()" class="bg-theme-accent hover:bg-[#7A654B] text-white font-bold px-6 rounded-2xl shadow-lg transition-all">Guess</button>
-                </div>
-                <p id="err5" class="text-xs text-red-600 text-center font-semibold hidden">Must be a 5-letter word!</p>
+                <input type="text" id="ans5" placeholder="e.g. J11" class="w-full px-4 py-3.5 rounded-xl border-2 border-theme-light uppercase font-bold text-center tracking-widest focus:outline-none focus:ring-2 ring-theme-primary focus:border-theme-primary text-xl">
+                <p id="err5" class="text-xs text-red-600 text-center font-semibold hidden">Not quite! Trace Todd's path on the map and try again.</p>
             </div>
+            <button onclick="checkPuzzle5()" class="w-full bg-theme-primary hover:bg-[#97B695] text-theme-dark font-bold py-4 rounded-2xl shadow-lg shadow-theme-primary/50 transition-all text-lg">
+                Finish & Submit 🏆
+            </button>
         </div>
 
         <!-- COMPLETION SCREEN -->
@@ -261,9 +263,6 @@
         let timerInterval = null;
         let startTimestampEpoch = null;
 
-        // Wordle state
-        const SECRET_WORD = "PUPPY";
-
         function closeModal() {
             document.getElementById('customModal').classList.add('hidden');
         }
@@ -273,9 +272,6 @@
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(screenId).classList.remove('hidden');
-            if(screenId === 'screen-puzzle5') {
-                initWordleBoard();
-            }
         }
 
         async function registerPlayer() {
@@ -396,68 +392,14 @@
             }
         }
 
-        // Wordle Logic
-        function initWordleBoard() {
-            const board = document.getElementById('wordleBoard');
-            board.innerHTML = '';
-        }
-
-        function submitWordleGuess() {
-            const input = document.getElementById('wordleInput');
+        function checkPuzzle5() {
+            const val = document.getElementById('ans5').value.trim().toUpperCase();
             const err = document.getElementById('err5');
-            const guess = input.value.trim().toUpperCase();
-
-            if (guess.length !== 5) {
-                err.textContent = "Must be a 5-letter word!";
+            if (val === "J11") {
+                err.classList.add('hidden');
+                finishGame();
+            } else {
                 err.classList.remove('hidden');
-                return;
-            }
-            err.classList.add('hidden');
-
-            const board = document.getElementById('wordleBoard');
-            const row = document.createElement('div');
-            row.className = 'flex space-x-2 mb-2';
-
-            const secretChars = SECRET_WORD.split('');
-            const guessChars = guess.split('');
-            const statuses = Array(5).fill('absent');
-
-            for (let i = 0; i < 5; i++) {
-                if (guessChars[i] === secretChars[i]) {
-                    statuses[i] = 'correct';
-                    secretChars[i] = null;
-                    guessChars[i] = null;
-                }
-            }
-
-            for (let i = 0; i < 5; i++) {
-                if (guessChars[i] !== null) {
-                    const index = secretChars.indexOf(guessChars[i]);
-                    if (index !== -1) {
-                        statuses[i] = 'present';
-                        secretChars[index] = null;
-                    }
-                }
-            }
-
-            for (let i = 0; i < 5; i++) {
-                const tile = document.createElement('div');
-                tile.className = 'wordle-tile';
-                tile.textContent = guess[i];
-                if (statuses[i] === 'correct') tile.classList.add('tile-correct');
-                else if (statuses[i] === 'present') tile.classList.add('tile-present');
-                else tile.classList.add('tile-absent');
-                row.appendChild(tile);
-            }
-
-            board.appendChild(row);
-            input.value = '';
-            board.scrollTop = board.scrollHeight;
-
-            if (guess === SECRET_WORD) {
-                setTimeout(() => {
-                    finishGame();
-                }, 400);
             }
         }
 
